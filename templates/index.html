@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ info.app_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <div class="badge">
+                <span class="dot"></span>
+                Running
+            </div>
+            <h1>{{ info.app_name }}</h1>
+            <p class="subtitle">Simple Flask service ready for containerization, CI/CD, and cloud deployment practice.</p>
+        </header>
+
+        <section class="grid">
+            <div class="card">
+                <span class="label">Environment</span>
+                <strong class="value" id="env-value">{{ info.environment }}</strong>
+            </div>
+            <div class="card">
+                <span class="label">Version</span>
+                <strong class="value" id="version-value">{{ info.version }}</strong>
+            </div>
+            <div class="card">
+                <span class="label">Hostname / Container</span>
+                <strong class="value mono" id="hostname-value">{{ info.hostname }}</strong>
+            </div>
+            <div class="card">
+                <span class="label">Uptime</span>
+                <strong class="value" id="uptime-value">{{ info.uptime_seconds }}s</strong>
+            </div>
+        </section>
+
+        <section class="endpoints">
+            <div class="endpoints-header">
+                <h2>API Endpoints</h2>
+                <div class="actions">
+                    <button type="button" onclick="checkEndpoint('/health')">Test /health</button>
+                    <button type="button" onclick="checkEndpoint('/api/info')">Test /api/info</button>
+                </div>
+            </div>
+            <ul class="endpoint-list">
+                <li><code>GET /</code> <span>Status dashboard (this page)</span></li>
+                <li><code>GET /health</code> <span>JSON liveness &amp; readiness check</span></li>
+                <li><code>GET /api/info</code> <span>JSON runtime &amp; deployment metadata</span></li>
+            </ul>
+            <pre id="response-box" class="response-box">Click a button above to inspect live JSON output.</pre>
+        </section>
+    </main>
+
+    <script>
+        async function checkEndpoint(path) {
+            const box = document.getElementById("response-box");
+            box.textContent = `Fetching ${path}...`;
+            try {
+                const res = await fetch(path);
+                const data = await res.json();
+                box.textContent = JSON.stringify(data, null, 2);
+                if (path === "/api/info" && data.uptime_seconds !== undefined) {
+                    document.getElementById("uptime-value").textContent = `${data.uptime_seconds}s`;
+                }
+            } catch (err) {
+                box.textContent = `Request failed: ${err.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
